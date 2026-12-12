@@ -21,3 +21,19 @@ test("reports rate limits", async () => {
   globalThis.fetch = async () => new Response("", { status: 429 });
   assert.equal((await call(good)).status, 429);
 });
+test("search without a key says so", async () =>
+  assert.equal((await call({ ...good, search: true })).status, 501));
+test("search sends sources first and passes memory", async () => {
+  process.env.TAVILY_API_KEY = "k";
+  let sent;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("tavily")) {
+      return Response.json({ results: [{ title: "T", url: "https://e.com", content: "c" }] });
+    }
+    sent = JSON.parse(init.body);
+    return new Response("data: ok\n\n");
+  };
+  const text = await (await call({ ...good, search: true, memories: ["likes tea"] })).text();
+  assert.ok(text.startsWith('data: {"sources"') && text.endsWith("data: ok\n\n"));
+  assert.match(sent.systemInstruction.parts[0].text, /likes tea/);
+});
