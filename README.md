@@ -4,7 +4,8 @@ Personal AI assistant for Android (target: Redmi 10 Power, Android 13).
 
 ## Status
 - Starter home screen: builds in GitHub Actions; not yet tested on a device
-- AI chat, voice, wake word, memory, search, phone control, call screening: not implemented
+- AI backend: written and tested with a mocked AI service; not yet deployed
+- Chat screen, voice, wake word, memory, search, phone control, call screening: not implemented
 - Launcher icon: temporary placeholder
 
 ## Getting the APK
