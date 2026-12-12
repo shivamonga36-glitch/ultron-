@@ -2,7 +2,7 @@
 
 Personal AI assistant for Android (target: Redmi 10 Power, Android 13).
 
-## Web version
+## Web version (0.3)
 https://ultron-android.netlify.app (page in `public/`). Web search needs `TAVILY_API_KEY` in Netlify.
 
 ## Status
