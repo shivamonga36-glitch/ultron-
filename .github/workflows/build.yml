@@ -18,6 +18,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
+      # Reuse one debug key so new APKs can install over old ones.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: ultron-debug-keystore-v1
       - run: gradle assembleDebug assembleRelease --stacktrace
       - uses: actions/upload-artifact@v4
         with:

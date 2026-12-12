@@ -4,13 +4,14 @@ Personal AI assistant for Android (target: Redmi 10 Power, Android 13).
 
 ## Status
 - Starter home screen: builds in GitHub Actions; not yet tested on a device
-- AI backend: written and tested with a mocked AI service; not yet deployed
-- Chat screen, voice, wake word, memory, search, phone control, call screening: not implemented
+- AI backend: deployed; tested only with a mocked AI service
+- Chat screen: written; not yet tested on a device
+- Voice, wake word, memory, search, phone control, call screening: not implemented
 - Launcher icon: temporary placeholder
 
 ## Getting the APK
 Open the Actions tab, choose the latest "Build APK" run, and download `ultron-debug-apk`.
 The release APK is unsigned and cannot be installed until signing is set up.
-Each cloud build uses a new debug key, so uninstall the old app before installing a newer one.
+The debug key is cached between builds. If an update refuses to install, uninstall the old app first.
 
 Never commit API keys to this repository.
