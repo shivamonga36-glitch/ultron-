@@ -8,6 +8,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -163,20 +165,20 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
 
 @Composable
 private fun SettingsScreen(settings: Settings, done: () -> Unit) {
-    var server by rememberSaveable { mutableStateOf(settings.server) }
-    var token by remember { mutableStateOf(settings.token) }
-    val valid = server.trim().startsWith("https://") && token.trim().length >= 10
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    var apiKey by remember { mutableStateOf(settings.apiKey) }
+    val links = LocalUriHandler.current
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Text("Settings", color = Color.White, fontSize = 22.sp)
-        OutlinedTextField(server, { server = it }, Modifier.fillMaxWidth(),
-            label = { Text("Server address") }, singleLine = true)
-        OutlinedTextField(token, { token = it }, Modifier.fillMaxWidth(),
-            label = { Text("Access password (at least 10 characters)") },
+        Button(onClick = { links.openUri("https://aistudio.google.com/apikey") }) { Text("1. Free key banao") }
+        OutlinedTextField(apiKey, { apiKey = it }, Modifier.fillMaxWidth(),
+            label = { Text("2. Key yahan paste karo") },
             singleLine = true, visualTransformation = PasswordVisualTransformation())
-        Button(enabled = valid, onClick = {
-            settings.server = server.trim()
-            settings.token = token.trim()
+        Button(enabled = apiKey.isNotBlank(), onClick = {
+            settings.apiKey = apiKey.trim()
             done()
-        }) { Text("Save") }
+        }) { Text("3. Save") }
     }
 }

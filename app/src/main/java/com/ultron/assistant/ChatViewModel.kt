@@ -37,8 +37,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             switchTo(called)
             return true
         }
-        if (settings.token.isEmpty()) {
-            error = "Open Settings and enter your access password first."
+        if (settings.apiKey.isEmpty()) {
+            error = "Settings kholo aur free Gemini key paste karo."
             return false
         }
         error = null
@@ -49,7 +49,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             var reply = ""
             try {
                 val asked = mode
-                streamReply(settings.server, settings.token, history, asked.server) { piece ->
+                streamReply(settings.apiKey, history, asked.persona) { piece ->
                     if (reply.isEmpty()) messages.add(Message(false, piece))
                     reply += piece
                     messages[messages.lastIndex] = Message(false, reply)
