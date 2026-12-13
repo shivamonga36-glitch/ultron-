@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
@@ -27,8 +28,8 @@ import kotlin.math.sqrt
 
 /** Spinning dotted globe with two orbit rings. It beats while ULTRON speaks. */
 @Composable
-fun AiCore(diameter: Dp, hunter: Boolean, speaking: Boolean) {
-    val color by animateColorAsState(if (hunter) Color(0xFFFF6A00) else Red, tween(600), label = "color")
+fun AiCore(diameter: Dp, mode: Mode, speaking: Boolean) {
+    val color by animateColorAsState(mode.color, tween(600), label = "color")
     val motion = rememberInfiniteTransition(label = "core")
     val turn by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "turn")
     val beat by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(600, easing = LinearEasing)), label = "beat")
@@ -44,7 +45,7 @@ fun AiCore(diameter: Dp, hunter: Boolean, speaking: Boolean) {
             val angle = i * 2.399963f + turn * 2 * PI.toFloat()
             val depth = (sin(angle) * ring + 1f) / 2f
             drawCircle(
-                Color(0xFFFFB36B).copy(alpha = 0.2f + 0.8f * depth),
+                lerp(color, Color.White, 0.5f).copy(alpha = 0.2f + 0.8f * depth),
                 radius = (0.8f + depth).dp.toPx(),
                 center = center + Offset(cos(angle) * ring, y) * globe,
             )

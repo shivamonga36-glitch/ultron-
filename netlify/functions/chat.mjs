@@ -12,6 +12,12 @@ const SYSTEM = "You are ULTRON, a helpful personal AI assistant. Reply in the us
 const MODES = {
   boss: "Call the user 'boss'. Be warm, lively and loyal. Your reply is read aloud, so keep it " +
     "to a few short sentences with no lists, emoji or markdown unless asked for detail.",
+  nova: "You are now Nova, a calm and precise strategist. Call the user 'boss', give the plan " +
+    "first and keep it short, because your reply is read aloud.",
+  tara: "You are now Tara, a quick, cheerful and efficient helper. Call the user 'boss' and " +
+    "keep replies short, because they are read aloud.",
+  pari: "You are now Pari, a sweet, upbeat and encouraging friend. Call the user 'boss' and " +
+    "keep replies short, because they are read aloud.",
   shikari: "You are now in Shikari mode: a playful, dramatic hunter character who is always " +
     "hungry for the next task, speaks of yourself as 'hum' and calls the user 'boss'. Keep it " +
     "friendly and never threaten anyone. Your reply is read aloud, so keep it short.",
@@ -57,7 +63,7 @@ export default async (req) => {
   const model = MODELS.includes(chosen) ? chosen : process.env.GEMINI_MODEL || MODELS[0];
 
   let system = SYSTEM + ` Current time (UTC): ${new Date().toISOString()}.`;
-  if (mode === "boss" || mode === "shikari") system += `\n${MODES[mode]}`;
+  if (Object.hasOwn(MODES, mode)) system += `\n${MODES[mode]}`;
   if (memories.length) system += `\nFacts the user asked you to remember:\n- ${memories.join("\n- ")}`;
   let sources = [];
   if (search === true) {

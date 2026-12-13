@@ -7,7 +7,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 
-/** Reads replies aloud. Shikari mode uses a lower, slower voice. */
+/** Reads replies aloud, with a different pitch and speed for each mode. */
 class Voice(context: Context, private val onSpeaking: (Boolean) -> Unit) {
     private var ready = false
     private val main = Handler(Looper.getMainLooper())
@@ -28,11 +28,11 @@ class Voice(context: Context, private val onSpeaking: (Boolean) -> Unit) {
         main.post { onSpeaking(speaking) }
     }
 
-    fun speak(text: String, hunter: Boolean) {
+    fun speak(text: String, mode: Mode) {
         if (!ready) return
         tts.language = Locale.forLanguageTag("hi-IN")
-        tts.setPitch(if (hunter) 0.55f else 1.05f)
-        tts.setSpeechRate(if (hunter) 0.9f else 1.05f)
+        tts.setPitch(mode.pitch)
+        tts.setSpeechRate(mode.rate)
         val clean = text.replace(Regex("[*#`_]"), "").take(TextToSpeech.getMaxSpeechInputLength() - 1)
         tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "reply")
     }
@@ -45,18 +45,4 @@ class Voice(context: Context, private val onSpeaking: (Boolean) -> Unit) {
     fun shutdown() {
         tts.shutdown()
     }
-}
-
-private const val END = """[\s.!?।]*$"""
-private val HUNTER = Regex("""^\s*(shikari|शिकारी)(\s+(mode|मोड|ko bulao|को बुलाओ))?""" + END, RegexOption.IGNORE_CASE)
-private val NORMAL = Regex(
-    """^\s*((ultron|अल्ट्रॉन)\s+(wapas|वापस)(\s+(aao|आओ))?|(normal|नॉर्मल)\s+(mode|मोड))""" + END,
-    RegexOption.IGNORE_CASE,
-)
-
-/** true = switch to Shikari, false = back to normal, null = not a mode command. */
-fun modeCommand(text: String): Boolean? = when {
-    HUNTER.matches(text) -> true
-    NORMAL.matches(text) -> false
-    else -> null
 }

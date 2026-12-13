@@ -18,7 +18,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var error by mutableStateOf<String?>(null)
         private set
-    var hunter by mutableStateOf(false)
+    var mode by mutableStateOf(Mode.ULTRON)
+        private set
+    /** Counts mode changes so the screen can play the intro once for each. */
+    var switches by mutableStateOf(0)
         private set
     var speaking by mutableStateOf(false)
         private set
@@ -28,15 +31,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun send(text: String): Boolean {
         if (busy || text.isBlank()) return false
         voice.stop()
-        val switchTo = modeCommand(text)
-        if (switchTo != null) {
-            hunter = switchTo
-            error = null
-            val answer = if (hunter) "Shikari haazir hai, boss. Kiska kaam tamaam karna hai?"
-                else "Main wapas aa gaya, boss. Bolo, aage kya karna hai?"
+        val called = Mode.entries.firstOrNull { it.calledBy(text) }
+        if (called != null) {
             messages.add(Message(true, text.trim()))
-            messages.add(Message(false, answer))
-            voice.speak(answer, hunter)
+            switchTo(called)
             return true
         }
         if (settings.token.isEmpty()) {
@@ -50,13 +48,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         job = viewModelScope.launch {
             var reply = ""
             try {
-                val mode = if (hunter) "shikari" else "boss"
-                streamReply(settings.server, settings.token, history, mode) { piece ->
+                val asked = mode
+                streamReply(settings.server, settings.token, history, asked.server) { piece ->
                     if (reply.isEmpty()) messages.add(Message(false, piece))
                     reply += piece
                     messages[messages.lastIndex] = Message(false, reply)
                 }
-                voice.speak(reply, hunter)
+                voice.speak(reply, asked)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -66,6 +64,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         return true
+    }
+
+    fun switchTo(next: Mode) {
+        stop()
+        error = null
+        mode = next
+        switches++
+        messages.add(Message(false, next.greeting))
+        voice.speak(next.greeting, next)
     }
 
     fun stop() {

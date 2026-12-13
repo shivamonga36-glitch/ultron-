@@ -8,7 +8,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +52,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun UltronApp(model: ChatViewModel = viewModel()) {
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    // Saved so that rotating the phone does not replay an intro.
+    var introSeen by rememberSaveable { mutableStateOf(model.switches) }
     Box(Modifier.fillMaxSize().background(Black).safeDrawingPadding().imePadding()) {
         if (settingsOpen) {
             BackHandler { settingsOpen = false }
@@ -55,6 +61,7 @@ fun UltronApp(model: ChatViewModel = viewModel()) {
         } else {
             ChatScreen(model) { settingsOpen = true }
         }
+        if (model.switches != introSeen) Intro(model.mode) { introSeen = model.switches }
     }
 }
 
@@ -86,11 +93,20 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(if (model.hunter) "SHIKARI" else "ULTRON", color = Color.White, fontSize = 22.sp,
+            Text(model.mode.title, color = Color.White, fontSize = 22.sp,
                 fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
             Spacer(Modifier.weight(1f))
             TextButton(onClick = model::clear) { Text("New", color = Red) }
             TextButton(onClick = openSettings) { Text("Settings", color = Red) }
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Mode.entries.forEach { mode ->
+                val selected = mode == model.mode
+                OutlinedButton(
+                    onClick = { if (!selected) model.switchTo(mode) },
+                    border = BorderStroke(if (selected) 2.dp else 1.dp, mode.color),
+                ) { Text(mode.title, color = if (selected) Color.White else mode.color, fontSize = 12.sp) }
+            }
         }
         if (model.messages.isEmpty()) {
             Column(
@@ -98,12 +114,12 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                AiCore(240.dp, model.hunter, model.speaking)
+                AiCore(240.dp, model.mode, model.speaking)
                 Text("Bolo boss, kya karna hai?", color = Color.Gray)
             }
         } else {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                AiCore(130.dp, model.hunter, model.speaking)
+                AiCore(130.dp, model.mode, model.speaking)
             }
             LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(model.messages) { message ->
