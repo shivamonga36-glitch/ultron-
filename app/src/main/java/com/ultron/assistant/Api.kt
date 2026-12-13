@@ -12,7 +12,7 @@ import org.json.JSONObject
 
 data class Message(val fromUser: Boolean, val text: String)
 
-private val MODELS = listOf("gemini-3.8-flash", "gemini-3.5-flash-lite")
+private val MODELS = listOf("gemini-3.5-flash-lite", "gemini-3.8-flash")
 private const val RULES = "Call the user boss. Reply in the user's language (Hindi, Hinglish or English). " +
     "Your reply is read aloud, so keep it short unless asked for detail, with no emoji or markdown. " +
     "If you do not know something, say so. Never pretend you did something on the phone when you did not."
@@ -38,14 +38,17 @@ suspend fun streamReply(
     val body = JSONObject()
         .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
         .put("contents", contents)
+    // Least thinking each model supports, so the first words arrive sooner.
+    fun request(level: String) = body
+        .put("generationConfig", JSONObject().put("thinkingConfig", JSONObject().put("thinkingLevel", level)))
         .toString().toByteArray()
 
-    var connection = open(MODELS[0], apiKey, body)
+    var connection = open(MODELS[0], apiKey, request("minimal"))
     try {
         // The smaller model has its own free limit, so it is worth one more try.
         if (connection.responseCode in listOf(404, 429, 503)) {
             connection.disconnect()
-            connection = open(MODELS[1], apiKey, body)
+            connection = open(MODELS[1], apiKey, request("low"))
         }
         val status = connection.responseCode
         if (status != 200) {

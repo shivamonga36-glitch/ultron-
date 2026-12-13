@@ -15,7 +15,7 @@ Paste a free Gemini key in Settings. The app talks to Gemini directly and needs 
 - Android voice input, spoken replies, five modes with intros, globe screen (0.4): written; not yet tested on a device
 - Modes: ULTRON, NOVA, TARA, SHIKARI, PARI. Tap one or say "nova ko bulao"
 - Android wake word, memory, search, phone control, call screening: not implemented
-- Launcher icon: temporary placeholder
+- Launcher icon: red globe and hexagon design
 
 ## Getting the APK
 Open the Actions tab, choose the latest "Build APK" run, and download `ultron-debug-apk`.

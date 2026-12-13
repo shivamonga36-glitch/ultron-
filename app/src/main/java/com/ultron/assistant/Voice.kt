@@ -28,13 +28,14 @@ class Voice(context: Context, private val onSpeaking: (Boolean) -> Unit) {
         main.post { onSpeaking(speaking) }
     }
 
-    fun speak(text: String, mode: Mode) {
+    /** [add] queues after what is already being spoken instead of cutting it off. */
+    fun speak(text: String, mode: Mode, add: Boolean = false) {
         if (!ready) return
         tts.language = Locale.forLanguageTag("hi-IN")
         tts.setPitch(mode.pitch)
         tts.setSpeechRate(mode.rate)
         val clean = text.replace(Regex("[*#`_]"), "").take(TextToSpeech.getMaxSpeechInputLength() - 1)
-        tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "reply")
+        tts.speak(clean, if (add) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH, null, "reply")
     }
 
     fun stop() {

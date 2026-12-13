@@ -11,6 +11,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
+private val SENTENCE_END = Regex("""[.!?।](?=\s)""")
+
 class ChatViewModel(app: Application) : AndroidViewModel(app) {
     val settings = Settings(app)
     val messages = mutableStateListOf<Message>()
@@ -47,14 +49,21 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val history = messages.toList()
         job = viewModelScope.launch {
             var reply = ""
+            var spoken = 0
             try {
                 val asked = mode
                 streamReply(settings.apiKey, history, asked.persona) { piece ->
                     if (reply.isEmpty()) messages.add(Message(false, piece))
                     reply += piece
                     messages[messages.lastIndex] = Message(false, reply)
+                    // Speak each finished sentence without waiting for the whole reply.
+                    val end = SENTENCE_END.findAll(reply, spoken).lastOrNull()?.range?.last
+                    if (end != null) {
+                        voice.speak(reply.substring(spoken, end + 1), asked, add = true)
+                        spoken = end + 1
+                    }
                 }
-                voice.speak(reply, asked)
+                if (reply.substring(spoken).isNotBlank()) voice.speak(reply.substring(spoken), asked, add = true)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
