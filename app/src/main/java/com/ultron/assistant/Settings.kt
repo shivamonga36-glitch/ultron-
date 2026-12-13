@@ -10,17 +10,13 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/** Server address and access password. The password is encrypted with an Android Keystore key. */
+/** The Gemini key, encrypted on this phone with an Android Keystore key. */
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("ultron", Context.MODE_PRIVATE)
 
-    var server: String
-        get() = prefs.getString("server", DEFAULT_SERVER) ?: DEFAULT_SERVER
-        set(value) = prefs.edit().putString("server", value).apply()
-
-    var token: String
+    var apiKey: String
         get() = runCatching {
-            val stored = Base64.decode(prefs.getString("token", null)!!, Base64.NO_WRAP)
+            val stored = Base64.decode(prefs.getString("gemini_key", null)!!, Base64.NO_WRAP)
             val cipher = Cipher.getInstance(TRANSFORM)
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, stored, 0, 12))
             String(cipher.doFinal(stored, 12, stored.size - 12))
@@ -29,7 +25,7 @@ class Settings(context: Context) {
             val cipher = Cipher.getInstance(TRANSFORM)
             cipher.init(Cipher.ENCRYPT_MODE, key())
             val stored = cipher.iv + cipher.doFinal(value.toByteArray())
-            prefs.edit().putString("token", Base64.encodeToString(stored, Base64.NO_WRAP)).apply()
+            prefs.edit().putString("gemini_key", Base64.encodeToString(stored, Base64.NO_WRAP)).apply()
         }
 
     private fun key(): SecretKey {
@@ -46,7 +42,6 @@ class Settings(context: Context) {
     }
 
     private companion object {
-        const val DEFAULT_SERVER = "https://ultron-android.netlify.app"
         const val ALIAS = "ultron_token"
         const val TRANSFORM = "AES/GCM/NoPadding"
     }

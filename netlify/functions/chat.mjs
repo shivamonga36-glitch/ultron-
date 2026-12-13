@@ -8,6 +8,20 @@ const SYSTEM = "You are ULTRON, a helpful personal AI assistant. Reply in the us
   "(Hindi, Hinglish or English). Explain simply. If you do not know something, say so. " +
   "Never pretend you performed an action, searched, or controlled a device when you did not. " +
   "Keep formatting light.";
+// Speaking styles the app can ask for. Without a mode the reply style is unchanged.
+const MODES = {
+  boss: "Call the user 'boss'. Be warm, lively and loyal. Your reply is read aloud, so keep it " +
+    "to a few short sentences with no lists, emoji or markdown unless asked for detail.",
+  nova: "You are now Nova, a calm and precise strategist. Call the user 'boss', give the plan " +
+    "first and keep it short, because your reply is read aloud.",
+  tara: "You are now Tara, a quick, cheerful and efficient helper. Call the user 'boss' and " +
+    "keep replies short, because they are read aloud.",
+  pari: "You are now Pari, a sweet, upbeat and encouraging friend. Call the user 'boss' and " +
+    "keep replies short, because they are read aloud.",
+  shikari: "You are now in Shikari mode: a playful, dramatic hunter character who is always " +
+    "hungry for the next task, speaks of yourself as 'hum' and calls the user 'boss'. Keep it " +
+    "friendly and never threaten anyone. Your reply is read aloud, so keep it short.",
+};
 const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
 async function webSearch(query) {
@@ -34,8 +48,8 @@ export default async (req) => {
   const auth = req.headers.get("authorization") ?? "";
   if (!timingSafeEqual(digest(auth), digest(`Bearer ${token}`))) return fail(401, "Unauthorized");
 
-  let messages, memories, search, chosen;
-  try { ({ messages, memories = [], search = false, model: chosen } = await req.json()); } catch { return fail(400, "Invalid JSON"); }
+  let messages, memories, search, chosen, mode;
+  try { ({ messages, memories = [], search = false, model: chosen, mode } = await req.json()); } catch { return fail(400, "Invalid JSON"); }
   const valid = Array.isArray(messages) && messages.length > 0 && messages.length <= MAX_MESSAGES &&
     messages.every((m) => (m?.role === "user" || m?.role === "model") &&
       typeof m.text === "string" && m.text.length > 0) &&
@@ -49,6 +63,7 @@ export default async (req) => {
   const model = MODELS.includes(chosen) ? chosen : process.env.GEMINI_MODEL || MODELS[0];
 
   let system = SYSTEM + ` Current time (UTC): ${new Date().toISOString()}.`;
+  if (Object.hasOwn(MODES, mode)) system += `\n${MODES[mode]}`;
   if (memories.length) system += `\nFacts the user asked you to remember:\n- ${memories.join("\n- ")}`;
   let sources = [];
   if (search === true) {

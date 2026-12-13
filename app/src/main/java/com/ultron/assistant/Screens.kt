@@ -1,7 +1,20 @@
 package com.ultron.assistant
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.speech.RecognizerIntent
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +54,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun UltronApp(model: ChatViewModel = viewModel()) {
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    // Saved so that rotating the phone does not replay an intro.
+    var introSeen by rememberSaveable { mutableStateOf(model.switches) }
     Box(Modifier.fillMaxSize().background(Black).safeDrawingPadding().imePadding()) {
         if (settingsOpen) {
             BackHandler { settingsOpen = false }
@@ -48,6 +63,7 @@ fun UltronApp(model: ChatViewModel = viewModel()) {
         } else {
             ChatScreen(model) { settingsOpen = true }
         }
+        if (model.switches != introSeen) Intro(model.mode) { introSeen = model.switches }
     }
 }
 
@@ -56,17 +72,43 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
     var input by rememberSaveable { mutableStateOf("") }
     val list = rememberLazyListState()
     val last = model.messages.lastOrNull()
+    val context = LocalContext.current
+    // Android's own speech screen records the voice, so the app needs no microphone permission.
+    val listener = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val said = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (said != null && !model.send(said)) input = said
+    }
+    val talk = {
+        model.hush()
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
+        try {
+            listener.launch(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(context, "Voice input is not available on this phone", Toast.LENGTH_LONG).show()
+        }
+    }
     LaunchedEffect(model.messages.size, last?.text?.length) {
         // Large offset keeps the end of a long streaming reply visible.
         if (model.messages.isNotEmpty()) list.scrollToItem(model.messages.lastIndex, 100_000)
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("ULTRON", color = Color.White, fontSize = 22.sp,
+            Text(model.mode.title, color = Color.White, fontSize = 22.sp,
                 fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
             Spacer(Modifier.weight(1f))
             TextButton(onClick = model::clear) { Text("New", color = Red) }
             TextButton(onClick = openSettings) { Text("Settings", color = Red) }
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Mode.entries.forEach { mode ->
+                val selected = mode == model.mode
+                OutlinedButton(
+                    onClick = { if (!selected) model.switchTo(mode) },
+                    border = BorderStroke(if (selected) 2.dp else 1.dp, mode.color),
+                ) { Text(mode.title, color = if (selected) Color.White else mode.color, fontSize = 12.sp) }
+            }
         }
         if (model.messages.isEmpty()) {
             Column(
@@ -74,10 +116,13 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                AiCore()
-                Text("How can I help?", color = Color.Gray)
+                AiCore(240.dp, model.mode, model.speaking)
+                Text("Bolo boss, kya karna hai?", color = Color.Gray)
             }
         } else {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                AiCore(130.dp, model.mode, model.speaking)
+            }
             LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(model.messages) { message ->
                     Box(
@@ -110,6 +155,7 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
                 maxLines = 4,
             )
             Spacer(Modifier.width(8.dp))
+            TextButton(onClick = talk, enabled = !model.busy) { Text("Mic", color = Red) }
             Button(onClick = { if (model.busy) model.stop() else if (model.send(input)) input = "" }) {
                 Text(if (model.busy) "Stop" else "Send")
             }
@@ -119,20 +165,20 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
 
 @Composable
 private fun SettingsScreen(settings: Settings, done: () -> Unit) {
-    var server by rememberSaveable { mutableStateOf(settings.server) }
-    var token by remember { mutableStateOf(settings.token) }
-    val valid = server.trim().startsWith("https://") && token.trim().length >= 24
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    var apiKey by remember { mutableStateOf(settings.apiKey) }
+    val links = LocalUriHandler.current
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Text("Settings", color = Color.White, fontSize = 22.sp)
-        OutlinedTextField(server, { server = it }, Modifier.fillMaxWidth(),
-            label = { Text("Server address") }, singleLine = true)
-        OutlinedTextField(token, { token = it }, Modifier.fillMaxWidth(),
-            label = { Text("Access password (ULTRON_ACCESS_TOKEN)") },
+        Button(onClick = { links.openUri("https://aistudio.google.com/apikey") }) { Text("1. Free key banao") }
+        OutlinedTextField(apiKey, { apiKey = it }, Modifier.fillMaxWidth(),
+            label = { Text("2. Key yahan paste karo") },
             singleLine = true, visualTransformation = PasswordVisualTransformation())
-        Button(enabled = valid, onClick = {
-            settings.server = server.trim()
-            settings.token = token.trim()
+        Button(enabled = apiKey.isNotBlank(), onClick = {
+            settings.apiKey = apiKey.trim()
             done()
-        }) { Text("Save") }
+        }) { Text("3. Save") }
     }
 }
