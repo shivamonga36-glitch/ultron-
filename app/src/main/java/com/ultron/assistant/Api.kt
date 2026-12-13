@@ -17,6 +17,7 @@ suspend fun streamReply(
     server: String,
     token: String,
     history: List<Message>,
+    mode: String,
     onText: suspend (String) -> Unit,
 ) = withContext(Dispatchers.IO) {
     var recent = history.takeLast(30)
@@ -33,7 +34,7 @@ suspend fun streamReply(
         connection.doOutput = true
         connection.setRequestProperty("Content-Type", "application/json")
         connection.setRequestProperty("Authorization", "Bearer $token")
-        connection.outputStream.use { it.write(JSONObject().put("messages", messages).toString().toByteArray()) }
+        connection.outputStream.use { it.write(JSONObject().put("messages", messages).put("mode", mode).toString().toByteArray()) }
 
         val status = connection.responseCode
         if (status != 200) {

@@ -1,6 +1,13 @@
 package com.ultron.assistant
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.speech.RecognizerIntent
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,13 +63,30 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
     var input by rememberSaveable { mutableStateOf("") }
     val list = rememberLazyListState()
     val last = model.messages.lastOrNull()
+    val context = LocalContext.current
+    // Android's own speech screen records the voice, so the app needs no microphone permission.
+    val listener = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val said = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (said != null && !model.send(said)) input = said
+    }
+    val talk = {
+        model.hush()
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
+        try {
+            listener.launch(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(context, "Voice input is not available on this phone", Toast.LENGTH_LONG).show()
+        }
+    }
     LaunchedEffect(model.messages.size, last?.text?.length) {
         // Large offset keeps the end of a long streaming reply visible.
         if (model.messages.isNotEmpty()) list.scrollToItem(model.messages.lastIndex, 100_000)
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("ULTRON", color = Color.White, fontSize = 22.sp,
+            Text(if (model.hunter) "SHIKARI" else "ULTRON", color = Color.White, fontSize = 22.sp,
                 fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
             Spacer(Modifier.weight(1f))
             TextButton(onClick = model::clear) { Text("New", color = Red) }
@@ -74,10 +98,13 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                AiCore()
-                Text("How can I help?", color = Color.Gray)
+                AiCore(240.dp, model.hunter, model.speaking)
+                Text("Bolo boss, kya karna hai?", color = Color.Gray)
             }
         } else {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                AiCore(130.dp, model.hunter, model.speaking)
+            }
             LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(model.messages) { message ->
                     Box(
@@ -110,6 +137,7 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
                 maxLines = 4,
             )
             Spacer(Modifier.width(8.dp))
+            TextButton(onClick = talk, enabled = !model.busy) { Text("Mic", color = Red) }
             Button(onClick = { if (model.busy) model.stop() else if (model.send(input)) input = "" }) {
                 Text(if (model.busy) "Stop" else "Send")
             }

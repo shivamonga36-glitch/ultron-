@@ -9,7 +9,9 @@ https://ultron-android.netlify.app (page in `public/`). Web search needs `TAVILY
 - Starter home screen: builds in GitHub Actions; not yet tested on a device
 - AI backend: deployed; tested only with a mocked AI service
 - Chat screen: written; not yet tested on a device
-- Voice, wake word, memory, search, phone control, call screening: not implemented
+- Android voice input, spoken replies, Shikari mode, globe screen (0.3): written; not yet tested on a device
+- Say "shikari ko bulao" to switch mode and "ultron wapas" to return
+- Android wake word, memory, search, phone control, call screening: not implemented
 - Launcher icon: temporary placeholder
 
 ## Getting the APK

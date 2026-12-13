@@ -18,10 +18,27 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var error by mutableStateOf<String?>(null)
         private set
+    var hunter by mutableStateOf(false)
+        private set
+    var speaking by mutableStateOf(false)
+        private set
+    private val voice = Voice(app) { speaking = it }
     private var job: Job? = null
 
     fun send(text: String): Boolean {
         if (busy || text.isBlank()) return false
+        voice.stop()
+        val switchTo = modeCommand(text)
+        if (switchTo != null) {
+            hunter = switchTo
+            error = null
+            val answer = if (hunter) "Shikari haazir hai, boss. Kiska kaam tamaam karna hai?"
+                else "Main wapas aa gaya, boss. Bolo, aage kya karna hai?"
+            messages.add(Message(true, text.trim()))
+            messages.add(Message(false, answer))
+            voice.speak(answer, hunter)
+            return true
+        }
         if (settings.token.isEmpty()) {
             error = "Open Settings and enter your access password first."
             return false
@@ -33,11 +50,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         job = viewModelScope.launch {
             var reply = ""
             try {
-                streamReply(settings.server, settings.token, history) { piece ->
+                val mode = if (hunter) "shikari" else "boss"
+                streamReply(settings.server, settings.token, history, mode) { piece ->
                     if (reply.isEmpty()) messages.add(Message(false, piece))
                     reply += piece
                     messages[messages.lastIndex] = Message(false, reply)
                 }
+                voice.speak(reply, hunter)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -51,8 +70,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun stop() {
         job?.cancel()
+        voice.stop()
         busy = false
     }
+
+    fun hush() = voice.stop()
+
+    override fun onCleared() = voice.shutdown()
 
     fun clear() {
         stop()
