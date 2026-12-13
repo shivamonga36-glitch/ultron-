@@ -165,13 +165,13 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
 private fun SettingsScreen(settings: Settings, done: () -> Unit) {
     var server by rememberSaveable { mutableStateOf(settings.server) }
     var token by remember { mutableStateOf(settings.token) }
-    val valid = server.trim().startsWith("https://") && token.trim().length >= 24
+    val valid = server.trim().startsWith("https://") && token.trim().length >= 10
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Settings", color = Color.White, fontSize = 22.sp)
         OutlinedTextField(server, { server = it }, Modifier.fillMaxWidth(),
             label = { Text("Server address") }, singleLine = true)
         OutlinedTextField(token, { token = it }, Modifier.fillMaxWidth(),
-            label = { Text("Access password (ULTRON_ACCESS_TOKEN)") },
+            label = { Text("Access password (at least 10 characters)") },
             singleLine = true, visualTransformation = PasswordVisualTransformation())
         Button(enabled = valid, onClick = {
             settings.server = server.trim()
