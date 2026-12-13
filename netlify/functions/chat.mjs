@@ -43,7 +43,7 @@ export default async (req) => {
 
   const key = process.env.GEMINI_API_KEY;
   const token = process.env.ULTRON_ACCESS_TOKEN;
-  if (!key || !token || token.length < 10) return fail(500, "Server is not configured");
+  if (!key || !token || token.length < 24) return fail(500, "Server is not configured");
 
   const auth = req.headers.get("authorization") ?? "";
   if (!timingSafeEqual(digest(auth), digest(`Bearer ${token}`))) return fail(401, "Unauthorized");
