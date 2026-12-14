@@ -22,6 +22,13 @@ class CommandTest {
         assertEquals(Command.Volume(true), Command.parse("volume up"))
     }
 
+    @Test fun opensAppsSpokenInHindi() {
+        assertEquals(Command.Open("youtube"), Command.parse("यूट्यूब खोलो"))
+        assertEquals(Command.Open("whatsapp"), Command.parse("ओपन व्हाट्सएप"))
+        assertEquals(Command.Open("instagram"), Command.parse("इंस्टाग्राम ऐप खोल दो"))
+        assertEquals(Command.Open("playstore"), Command.parse("प्ले स्टोर खोलो"))
+    }
+
     @Test fun leavesChatAlone() {
         listOf("how do I lock my phone?", "what is a playlist", "mujhe kahani sunao")
             .forEach { assertNull(it, Command.parse(it)) }
