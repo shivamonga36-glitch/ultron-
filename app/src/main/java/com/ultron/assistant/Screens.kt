@@ -180,5 +180,6 @@ private fun SettingsScreen(settings: Settings, done: () -> Unit) {
             settings.apiKey = apiKey.trim()
             done()
         }) { Text("3. Save") }
+        BackgroundSettings()
     }
 }

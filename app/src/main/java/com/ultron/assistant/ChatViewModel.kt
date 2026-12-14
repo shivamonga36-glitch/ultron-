@@ -39,6 +39,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             switchTo(called)
             return true
         }
+        val wanted = Command.parse(text)
+        if (wanted != null) {
+            messages.add(Message(true, text.trim()))
+            val done = perform(getApplication<Application>(), wanted, fromBackground = false)
+            messages.add(Message(false, done))
+            voice.speak(done, mode)
+            return true
+        }
         if (settings.apiKey.isEmpty()) {
             error = "Settings kholo aur free Gemini key paste karo."
             return false
