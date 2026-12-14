@@ -12,7 +12,7 @@ enum class Mode(
     val greeting: String,
     private val spoken: String,
 ) {
-    ULTRON("ULTRON", "You are ULTRON, confident and loyal.", Color(0xFFE0102A), 0.85f, 1.0f,
+    ULTRON("ULTRON", "You are ULTRON, confident and loyal.", Color(0xFFE0102A), 0.92f, 1.0f,
         "ULTRON online hai, boss. Bolo, kya karna hai?", "ultron|अल्ट्रॉन"),
     NOVA("NOVA", "You are Nova, a calm and precise strategist who gives the plan first.", Color(0xFFFFB300), 0.95f, 1.05f,
         "Nova ready hai, boss. Plan batao.", "nova|नोवा"),

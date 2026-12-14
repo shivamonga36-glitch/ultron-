@@ -13,6 +13,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
@@ -26,6 +28,16 @@ fun BackgroundSettings() {
         else Toast.makeText(context, "Hey Ultron needs the mic permission", Toast.LENGTH_LONG).show()
     }
     val own = Uri.parse("package:${context.packageName}")
+
+    val voice = remember { Voice(context.applicationContext) {} }
+    DisposableEffect(Unit) { onDispose { voice.shutdown() } }
+    Text("Voice", color = Color.White)
+    Button(onClick = {
+        Toast.makeText(context, voice.nextVoice() ?: "No Hindi voice found. Open phone voice settings.", Toast.LENGTH_SHORT).show()
+    }) { Text("Change voice") }
+    OutlinedButton(onClick = {
+        runCatching { context.startActivity(Intent("com.android.settings.TTS_SETTINGS")) }
+    }) { Text("Phone voice settings (download voices)") }
 
     Text("Hey ULTRON (background)", color = Color.White)
     Button(onClick = {
