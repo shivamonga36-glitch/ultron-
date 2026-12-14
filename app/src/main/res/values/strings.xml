@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">ULTRON</string>
+    <string name="lock_description">ULTRON uses this only to lock the screen when you ask. It does not read what is on your screen.</string>
 </resources>

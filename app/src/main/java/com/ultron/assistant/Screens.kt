@@ -117,7 +117,7 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
                 verticalArrangement = Arrangement.Center,
             ) {
                 AiCore(240.dp, model.mode, model.speaking)
-                Text("Bolo boss, kya karna hai?", color = Color.Gray)
+                Text("How can I help, boss?", color = Color.Gray)
             }
         } else {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -172,13 +172,14 @@ private fun SettingsScreen(settings: Settings, done: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Settings", color = Color.White, fontSize = 22.sp)
-        Button(onClick = { links.openUri("https://aistudio.google.com/apikey") }) { Text("1. Free key banao") }
+        Button(onClick = { links.openUri("https://aistudio.google.com/apikey") }) { Text("1. Get free key") }
         OutlinedTextField(apiKey, { apiKey = it }, Modifier.fillMaxWidth(),
-            label = { Text("2. Key yahan paste karo") },
+            label = { Text("2. Paste key here") },
             singleLine = true, visualTransformation = PasswordVisualTransformation())
         Button(enabled = apiKey.isNotBlank(), onClick = {
             settings.apiKey = apiKey.trim()
             done()
         }) { Text("3. Save") }
+        BackgroundSettings()
     }
 }
