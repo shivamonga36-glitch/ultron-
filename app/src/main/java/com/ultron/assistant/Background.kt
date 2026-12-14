@@ -23,7 +23,7 @@ fun BackgroundSettings() {
     fun start() = context.startForegroundService(Intent(context, WakeService::class.java))
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted[Manifest.permission.RECORD_AUDIO] == true) start()
-        else Toast.makeText(context, "Mic permission ke bina Hey Ultron nahi chalega", Toast.LENGTH_LONG).show()
+        else Toast.makeText(context, "Hey Ultron needs the mic permission", Toast.LENGTH_LONG).show()
     }
     val own = Uri.parse("package:${context.packageName}")
 
@@ -37,13 +37,13 @@ fun BackgroundSettings() {
             if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) start()
             else ask.launch(needed.toTypedArray())
         }
-    }) { Text(if (WakeService.running) "Hey Ultron band karo" else "Hey Ultron chalu karo") }
+    }) { Text(if (WakeService.running) "Turn off Hey Ultron" else "Turn on Hey Ultron") }
     OutlinedButton(onClick = {
         context.startActivity(Intent(AndroidSettings.ACTION_MANAGE_OVERLAY_PERMISSION, own))
-    }) { Text("A. Display over other apps (gaana, apps)") }
+    }) { Text("A. Display over other apps (music, apps)") }
     OutlinedButton(onClick = {
         context.startActivity(Intent(AndroidSettings.ACTION_ACCESSIBILITY_SETTINGS))
-    }) { Text("B. Accessibility on karo (phone lock)") }
+    }) { Text("B. Enable Accessibility (phone lock)") }
     OutlinedButton(onClick = {
         context.startActivity(Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, own))
     }) { Text("C. App info (Autostart, battery, restricted settings)") }

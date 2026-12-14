@@ -54,7 +54,7 @@ class WakeService : Service(), WakeListener {
         }
         if (running) return START_STICKY
         try {
-            val note = notification("\"Hey Ultron\" sun raha hoon")
+            val note = notification("Listening for \"Hey Ultron\"")
             if (Build.VERSION.SDK_INT >= 30) startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
             else startForeground(1, note)
         } catch (e: Exception) {
@@ -82,7 +82,7 @@ class WakeService : Service(), WakeListener {
             .setContentTitle("ULTRON")
             .setContentText(text)
             .setContentIntent(open)
-            .addAction(Notification.Action.Builder(null, "Band karo", stop).build())
+            .addAction(Notification.Action.Builder(null, "Turn off", stop).build())
             .setOngoing(true)
             .build()
     }

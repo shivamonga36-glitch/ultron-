@@ -48,7 +48,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             return true
         }
         if (settings.apiKey.isEmpty()) {
-            error = "Settings kholo aur free Gemini key paste karo."
+            error = "Open Settings and paste your free Gemini key."
             return false
         }
         error = null
