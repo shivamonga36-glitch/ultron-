@@ -41,18 +41,22 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun UltronApp(model: ChatViewModel = viewModel()) {
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var voiceOpen by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(Black).safeDrawingPadding().imePadding()) {
-        if (settingsOpen) {
+        if (voiceOpen) {
+            BackHandler { voiceOpen = false }
+            VoiceScreen { voiceOpen = false }
+        } else if (settingsOpen) {
             BackHandler { settingsOpen = false }
             SettingsScreen(model.settings) { settingsOpen = false }
         } else {
-            ChatScreen(model) { settingsOpen = true }
+            ChatScreen(model, { voiceOpen = true }) { settingsOpen = true }
         }
     }
 }
 
 @Composable
-private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
+private fun ChatScreen(model: ChatViewModel, openVoice: () -> Unit, openSettings: () -> Unit) {
     var input by rememberSaveable { mutableStateOf("") }
     val list = rememberLazyListState()
     val last = model.messages.lastOrNull()
@@ -65,6 +69,7 @@ private fun ChatScreen(model: ChatViewModel, openSettings: () -> Unit) {
             Text("ULTRON", color = Color.White, fontSize = 22.sp,
                 fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
             Spacer(Modifier.weight(1f))
+            TextButton(onClick = openVoice) { Text("Voice", color = Red) }
             TextButton(onClick = model::clear) { Text("New", color = Red) }
             TextButton(onClick = openSettings) { Text("Settings", color = Red) }
         }

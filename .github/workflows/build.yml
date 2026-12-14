@@ -23,7 +23,7 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: ultron-debug-keystore-v1
-      - run: gradle assembleDebug assembleRelease --stacktrace
+      - run: gradle testDebugUnitTest assembleDebug assembleRelease --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: ultron-debug-apk

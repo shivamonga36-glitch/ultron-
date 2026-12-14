@@ -9,7 +9,8 @@ https://ultron-android.netlify.app (page in `public/`). Web search needs `TAVILY
 - Starter home screen: builds in GitHub Actions; not yet tested on a device
 - AI backend: deployed; tested only with a mocked AI service
 - Chat screen: written; not yet tested on a device
-- Voice, wake word, memory, search, phone control, call screening: not implemented
+- "Hey Ultron" voice (0.3.0, beta): listening service, spoken replies, play a song, lock phone. Builds and command tests run in GitHub Actions; not yet tested on a device
+- Memory, search in the app, other phone control, call screening: not implemented
 - Launcher icon: temporary placeholder
 
 ## Getting the APK
