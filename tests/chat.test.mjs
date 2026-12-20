@@ -37,3 +37,14 @@ test("search sends sources first and passes memory", async () => {
   assert.ok(text.startsWith('data: {"sources"') && text.endsWith("data: ok\n\n"));
   assert.match(sent.systemInstruction.parts[0].text, /likes tea/);
 });
+test("mode changes the speaking style only when asked", async () => {
+  let system;
+  globalThis.fetch = async (url, init) => {
+    system = JSON.parse(init.body).systemInstruction.parts[0].text;
+    return new Response("data: ok\n\n");
+  };
+  await call(good);
+  assert.doesNotMatch(system, /boss/);
+  await call({ ...good, mode: "shikari" });
+  assert.match(system, /Shikari mode/);
+});
