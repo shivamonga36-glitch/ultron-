@@ -23,3 +23,8 @@ The release APK is unsigned and cannot be installed until signing is set up.
 The debug key is cached between builds. If an update refuses to install, uninstall the old app first.
 
 Never commit API keys to this repository.
+
+## Hey ULTRON and phone control (0.6)
+Settings has the on/off button and the permissions. Wake word detection runs on the phone (Vosk).
+Commands: lock the phone, play a song, open an app, torch, volume. Anything else is answered by Gemini.
+Not yet tested on a device. Not implemented: calls, messages, alarms, call screening, start on reboot.
